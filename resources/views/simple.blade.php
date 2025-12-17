@@ -180,10 +180,16 @@
                                     </p>
                                     <p class="text-sm text-gray-500">✉️ ${reservation.customer_email}</p>
                                 </div>
-                                <button onclick="deleteReservation(${reservation.id})" 
-                                        class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">
-                                    🗑️ Verwijder
-                                </button>
+                                <div class="flex space-x-2">
+                                    <button onclick="editReservation(${reservation.id})" 
+                                            class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm">
+                                        ✏️ Bewerken
+                                    </button>
+                                    <button onclick="deleteReservation(${reservation.id})" 
+                                            class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">
+                                        🗑️ Verwijder
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     `;

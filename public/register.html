@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registreren - RestaurantReserve</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-calendar-check"></i> RestaurantReserve
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="index.html">
+                    <i class="bi bi-house"></i> Home
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Register Form -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <i class="bi bi-person-plus display-4 text-primary"></i>
+                            <h2 class="h4 mt-2">Account Aanmaken</h2>
+                            <p class="text-muted">Maak een account aan om reserveringen te kunnen maken</p>
+                        </div>
+                        
+                        <div id="alert-container"></div>
+
+                        <form id="register-form">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="name" class="form-label">Voor- en achternaam</label>
+                                    <input type="text" class="form-control" id="name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone" class="form-label">Telefoon</label>
+                                    <input type="tel" class="form-control" id="phone">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">E-mailadres</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="password" class="form-label">Wachtwoord</label>
+                                    <input type="password" class="form-control" id="password" required minlength="8">
+                                    <div class="form-text">Minimaal 8 karakters</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="password_confirmation" class="form-label">Bevestig wachtwoord</label>
+                                    <input type="password" class="form-control" id="password_confirmation" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    Ik ga akkoord met de algemene voorwaarden
+                                </label>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100">
+                                <span id="register-spinner" class="spinner-border spinner-border-sm me-2" style="display: none;"></span>
+                                <span id="register-text">Account Aanmaken</span>
+                            </button>
+                        </form>
+                        
+                        <div class="text-center mt-3">
+                            <p class="mb-0">Al een account? <a href="login.html" class="text-decoration-none">Inloggen</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Redirect if already logged in
+            if (api.isAuthenticated()) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const registerForm = document.getElementById('register-form');
+            const registerSpinner = document.getElementById('register-spinner');
+            const registerText = document.getElementById('register-text');
+            const alertContainer = document.getElementById('alert-container');
+
+            registerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // Show loading state
+                registerSpinner.style.display = 'inline-block';
+                registerText.textContent = 'Account aanmaken...';
+                
+                // Clear previous alerts
+                alertContainer.innerHTML = '';
+                
+                const formData = {
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value || null,
+                    password: document.getElementById('password').value,
+                    password_confirmation: document.getElementById('password_confirmation').value
+                };
+
+                // Client-side validation
+                if (formData.password !== formData.password_confirmation) {
+                    showAlert('danger', 'Wachtwoorden komen niet overeen.', alertContainer);
+                    registerSpinner.style.display = 'none';
+                    registerText.textContent = 'Account Aanmaken';
+                    return;
+                }
+                
+                try {
+                    const response = await api.register(formData);
+                    
+                    // Show success message
+                    showAlert('success', 'Account succesvol aangemaakt! Je wordt doorgestuurd...', alertContainer);
+                    
+                    // Clear form
+                    registerForm.reset();
+                    
+                    // Redirect after short delay
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                    
+                } catch (error) {
+                    console.error('Register error:', error);
+                    let errorMessage = error.message;
+                    
+                    // Handle validation errors
+                    if (error.message.includes('validation')) {
+                        errorMessage = 'Controleer je invoer en probeer opnieuw.';
+                    } else if (error.message.includes('email')) {
+                        errorMessage = 'Dit e-mailadres is al in gebruik.';
+                    }
+                    
+                    showAlert('danger', `Registratie mislukt: ${errorMessage}`, alertContainer);
+                } finally {
+                    // Reset button state
+                    registerSpinner.style.display = 'none';
+                    registerText.textContent = 'Account Aanmaken';
+                }
+            });
+        });
+
+        function showAlert(type, message, container) {
+            const alertHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            container.innerHTML = alertHTML;
+        }
+    </script>
+</body>
+</html>
